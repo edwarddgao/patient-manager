@@ -1,0 +1,82 @@
+/**
+ * Values shared by the database schema, the API validation and the UI.
+ * This file must stay free of server-only imports so the browser can use it.
+ */
+
+export const PATIENT_STATUSES = [
+  "inquiry",
+  "onboarding",
+  "active",
+  "churned",
+] as const;
+
+export type PatientStatus = (typeof PATIENT_STATUSES)[number];
+
+export const PATIENT_STATUS_LABELS: Record<PatientStatus, string> = {
+  inquiry: "Inquiry",
+  onboarding: "Onboarding",
+  active: "Active",
+  churned: "Churned",
+};
+
+/** US states plus DC, keyed by postal abbreviation. */
+export const US_STATES = {
+  AL: "Alabama",
+  AK: "Alaska",
+  AZ: "Arizona",
+  AR: "Arkansas",
+  CA: "California",
+  CO: "Colorado",
+  CT: "Connecticut",
+  DE: "Delaware",
+  DC: "District of Columbia",
+  FL: "Florida",
+  GA: "Georgia",
+  HI: "Hawaii",
+  ID: "Idaho",
+  IL: "Illinois",
+  IN: "Indiana",
+  IA: "Iowa",
+  KS: "Kansas",
+  KY: "Kentucky",
+  LA: "Louisiana",
+  ME: "Maine",
+  MD: "Maryland",
+  MA: "Massachusetts",
+  MI: "Michigan",
+  MN: "Minnesota",
+  MS: "Mississippi",
+  MO: "Missouri",
+  MT: "Montana",
+  NE: "Nebraska",
+  NV: "Nevada",
+  NH: "New Hampshire",
+  NJ: "New Jersey",
+  NM: "New Mexico",
+  NY: "New York",
+  NC: "North Carolina",
+  ND: "North Dakota",
+  OH: "Ohio",
+  OK: "Oklahoma",
+  OR: "Oregon",
+  PA: "Pennsylvania",
+  RI: "Rhode Island",
+  SC: "South Carolina",
+  SD: "South Dakota",
+  TN: "Tennessee",
+  TX: "Texas",
+  UT: "Utah",
+  VT: "Vermont",
+  VA: "Virginia",
+  WA: "Washington",
+  WV: "West Virginia",
+  WI: "Wisconsin",
+  WY: "Wyoming",
+} as const;
+
+export type UsStateCode = keyof typeof US_STATES;
+
+export const US_STATE_CODES = Object.keys(US_STATES) as [
+  UsStateCode,
+  ...UsStateCode[],
+];
