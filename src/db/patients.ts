@@ -2,7 +2,7 @@
  * All database access for patients. Route handlers call these functions and
  * never build queries themselves.
  */
-import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 
 import type {
   PatientInput,
@@ -34,21 +34,16 @@ function buildFilters({ q, status }: PatientListQuery): SQL | undefined {
   }
 
   if (q) {
-    const pattern = `%${escapeLikePattern(q)}%`;
-    // Match "First Middle Last" as well as "First Last", so a search works
-    // whether or not the provider types the middle name.
-    filters.push(
-      or(
-        ilike(
-          sql`concat_ws(' ', ${patients.firstName}, ${patients.middleName}, ${patients.lastName})`,
-          pattern,
-        ),
-        ilike(
-          sql`concat_ws(' ', ${patients.firstName}, ${patients.lastName})`,
-          pattern,
-        ),
+    // Splits "Auer, Cindie" into ["Auer", "Cindie"]
+    const words = q.replaceAll(",", " ").split(" ").filter(Boolean).slice(0, 5);
+    // Every word must appear somewhere in "First Middle Last"
+    const wordMatches = words.map((word) =>
+      ilike(
+        sql`concat_ws(' ', ${patients.firstName}, ${patients.middleName}, ${patients.lastName})`,
+        `%${escapeLikePattern(word)}%`,
       ),
     );
+    filters.push(and(...wordMatches));
   }
 
   return and(...filters);
