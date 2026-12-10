@@ -1,8 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { PatientStatusBadge } from "@/components/patients/patient-status-badge";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -27,9 +29,19 @@ const COLUMNS = ["Name", "Date of birth", "Status", "Address"];
 const PAGE_SIZE = 25;
 
 export function PatientTable() {
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+    return () => clearTimeout(id);
+  }, [search]);
   const { data, isPending, isError, error, refetch } = useQuery({
-    queryKey: ["patients", { pageSize: PAGE_SIZE }],
-    queryFn: () => fetchPatients({ pageSize: PAGE_SIZE }),
+    queryKey: ["patients", { q: debouncedSearch, pageSize: PAGE_SIZE }],
+    queryFn: () => fetchPatients({ q: debouncedSearch, pageSize: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
   });
 
   if (isError) {
@@ -51,6 +63,22 @@ export function PatientTable() {
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        <Input
+          aria-label="Search patients by name"
+          placeholder="Search by name..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Button
+          onClick={() => setSearch("")}
+          variant="outline"
+          disabled={!search}
+        >
+          Clear
+        </Button>
+      </div>
+
       <div className="rounded-lg border">
         <Table>
           <TableHeader>
@@ -69,7 +97,9 @@ export function PatientTable() {
                   colSpan={COLUMNS.length}
                   className="h-32 text-center text-muted-foreground"
                 >
-                  No patients yet.
+                  {debouncedSearch
+                    ? `No patients match "${debouncedSearch}"`
+                    : "No patients yet."}
                 </TableCell>
               </TableRow>
             ) : (
@@ -92,7 +122,9 @@ export function PatientTable() {
 function PatientRow({ patient }: { patient: Patient }) {
   return (
     <TableRow>
-      <TableCell className="font-medium">{formatPatientName(patient)}</TableCell>
+      <TableCell className="font-medium">
+        {formatPatientName(patient)}
+      </TableCell>
       <TableCell>
         {formatDate(patient.dateOfBirth)}
         <span className="ml-2 text-muted-foreground">
